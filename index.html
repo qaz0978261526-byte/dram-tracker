@@ -16,10 +16,16 @@
         <p id="last-updated" class="text-sm text-slate-400 mt-1">資料載入中...</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <!-- 規格篩選 -->
         <button onclick="setFilter('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">全部顯示</button>
         <button onclick="setFilter('ddr5')" id="btn-ddr5" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">只看 DDR5</button>
         <button onclick="setFilter('ddr4')" id="btn-ddr4" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">只看 DDR4</button>
         <span class="hidden sm:inline-block h-5 w-px bg-slate-700 mx-1"></span>
+        <!-- 時間範圍 -->
+        <button onclick="setRange('all')" id="range-all" class="range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-600 text-white">全部歷史</button>
+        <button onclick="setRange('4m')" id="range-4m" class="range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">近 4 個月</button>
+        <span class="hidden sm:inline-block h-5 w-px bg-slate-700 mx-1"></span>
+        <!-- Y 軸刻度 -->
         <button onclick="setScale('logarithmic')" id="scale-logarithmic" class="scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 text-white">對數刻度</button>
         <button onclick="setScale('linear')" id="scale-linear" class="scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">線性刻度</button>
       </div>
@@ -80,8 +86,9 @@
 
     <!-- Chart -->
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 md:p-6">
-      <div class="text-xs text-slate-400 mb-3">
-        提示：點擊圖例可開關個別曲線（eTT 預設隱藏以免拉開 Y 軸；2024～2026 價差跨度大，建議先用對數刻度檢視）
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-400 mb-3">
+        <span id="range-indicator">目前區間：--</span>
+        <span>點擊圖例可開關個別曲線（eTT 預設隱藏以免拉開 Y 軸）</span>
       </div>
       <div class="relative h-[380px] md:h-[440px]">
         <canvas id="priceChart"></canvas>
@@ -93,6 +100,7 @@
     let rawData = [];
     let chartInstance = null;
     let currentFilter = 'all';
+    let currentRange = 'all';
     let currentScale = 'logarithmic';
 
     async function loadData() {
@@ -113,6 +121,21 @@
 
     function fmt(val) {
       return val == null ? '--' : `$${Number(val).toFixed(3)}`;
+    }
+
+    function getFilteredData() {
+      if (currentRange === 'all' || !rawData.length) return rawData;
+
+      const [y, m, d] = rawData[rawData.length - 1].date.split('-').map(Number);
+      const monthsBack = 4;
+      const cutoff = new Date(y, m - 1 - monthsBack, 1);
+      const lastDay = new Date(cutoff.getFullYear(), cutoff.getMonth() + 1, 0).getDate();
+      cutoff.setDate(Math.min(d, lastDay));
+
+      return rawData.filter(item => {
+        const [iy, im, id] = item.date.split('-').map(Number);
+        return new Date(iy, im - 1, id) >= cutoff;
+      });
     }
 
     function updateKPIs(latest) {
@@ -163,16 +186,23 @@
       const ctx = document.getElementById('priceChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
 
-      const labels = rawData.map(d => d.date);
+      const viewData = getFilteredData();
+      if (!viewData.length) return;
+
+      const rangeName = currentRange === '4m' ? '近 4 個月' : '全部歷史';
+      document.getElementById('range-indicator').textContent =
+        `目前區間：${rangeName}（${viewData[0].date} ～ ${viewData[viewData.length - 1].date}，共 ${viewData.length} 筆）`;
+
+      const labels = viewData.map(d => d.date);
       const datasets = [];
-      const hasDdr5Contract = rawData.some(d => d.ddr5_contract != null);
-      const hasDdr4Contract = rawData.some(d => d.ddr4_contract != null);
+      const hasDdr5Contract = viewData.some(d => d.ddr5_contract != null);
+      const hasDdr4Contract = viewData.some(d => d.ddr4_contract != null);
 
       if (currentFilter === 'all' || currentFilter === 'ddr5') {
         datasets.push(
           {
             label: 'DDR5 16Gb 現貨價',
-            data: rawData.map(d => d.ddr5_spot),
+            data: viewData.map(d => d.ddr5_spot),
             borderColor: '#22d3ee',
             backgroundColor: '#22d3ee',
             borderWidth: 2.5,
@@ -183,7 +213,7 @@
           },
           {
             label: 'DDR5 16Gb eTT',
-            data: rawData.map(d => d.ddr5_ett),
+            data: viewData.map(d => d.ddr5_ett),
             borderColor: '#67e8f9',
             borderDash: [2, 3],
             borderWidth: 1.8,
@@ -197,7 +227,7 @@
         if (hasDdr5Contract) {
           datasets.push({
             label: 'DDR5 合約價',
-            data: rawData.map(d => d.ddr5_contract),
+            data: viewData.map(d => d.ddr5_contract),
             borderColor: '#0284c7',
             borderDash: [6, 4],
             borderWidth: 2,
@@ -213,7 +243,7 @@
         datasets.push(
           {
             label: 'DDR4 16Gb 現貨價',
-            data: rawData.map(d => d.ddr4_spot),
+            data: viewData.map(d => d.ddr4_spot),
             borderColor: '#fbbf24',
             backgroundColor: '#fbbf24',
             borderWidth: 2.5,
@@ -224,7 +254,7 @@
           },
           {
             label: 'DDR4 16Gb eTT',
-            data: rawData.map(d => d.ddr4_ett),
+            data: viewData.map(d => d.ddr4_ett),
             borderColor: '#fde68a',
             borderDash: [2, 3],
             borderWidth: 1.8,
@@ -238,7 +268,7 @@
         if (hasDdr4Contract) {
           datasets.push({
             label: 'DDR4 合約價',
-            data: rawData.map(d => d.ddr4_contract),
+            data: viewData.map(d => d.ddr4_contract),
             borderColor: '#d97706',
             borderDash: [6, 4],
             borderWidth: 2,
@@ -305,21 +335,30 @@
       });
     }
 
+    function updateButtonStyles(selector, activeId, activeClass) {
+      document.querySelectorAll(selector).forEach(btn => {
+        btn.className = `${selector.slice(1)} px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700`;
+      });
+      document.getElementById(activeId).className = `${selector.slice(1)} px-3 py-1.5 rounded-lg text-sm font-medium ${activeClass}`;
+    }
+
     function setFilter(mode) {
       currentFilter = mode;
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
-      });
-      document.getElementById(`btn-${mode}`).className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white';
+      updateButtonStyles('.filter-btn', `btn-${mode}`, 'bg-indigo-600 text-white');
+      renderChart();
+    }
+
+    function setRange(range) {
+      currentRange = range;
+      currentScale = range === '4m' ? 'linear' : 'logarithmic';
+      updateButtonStyles('.range-btn', `range-${range}`, 'bg-emerald-600 text-white');
+      updateButtonStyles('.scale-btn', `scale-${currentScale}`, 'bg-cyan-700 text-white');
       renderChart();
     }
 
     function setScale(scale) {
       currentScale = scale;
-      document.querySelectorAll('.scale-btn').forEach(btn => {
-        btn.className = 'scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
-      });
-      document.getElementById(`scale-${scale}`).className = 'scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 text-white';
+      updateButtonStyles('.scale-btn', `scale-${scale}`, 'bg-cyan-700 text-white');
       renderChart();
     }
 
