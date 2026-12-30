@@ -26,17 +26,21 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-cyan-400">DDR5 16Gb (2Gx8)</span>
+          <span class="text-sm font-medium text-cyan-400">DDR5 16Gb (2Gx8) 4800/5600</span>
           <span id="ddr5-badge" class="text-xs px-2.5 py-0.5 rounded-full font-medium">--</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-4">
+        <div class="mt-3 flex flex-wrap items-baseline gap-5">
           <div>
             <div class="text-xs text-slate-400">現貨均價 (USD)</div>
             <div id="ddr5-spot" class="text-2xl font-bold text-white">--</div>
           </div>
           <div>
-            <div class="text-xs text-slate-400">合約價 (USD)</div>
-            <div id="ddr5-contract" class="text-xl font-semibold text-slate-300">--</div>
+            <div class="text-xs text-slate-400">eTT 均價</div>
+            <div id="ddr5-ett" class="text-lg font-semibold text-cyan-200/80">--</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">合約價</div>
+            <div id="ddr5-contract" class="text-lg font-semibold text-slate-300">--</div>
           </div>
           <div class="ml-auto text-right">
             <div class="text-xs text-slate-400">現貨 vs 合約</div>
@@ -47,17 +51,21 @@
 
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-amber-400">DDR4 16Gb (2Gx8)</span>
+          <span class="text-sm font-medium text-amber-400">DDR4 16Gb (2Gx8) 3200</span>
           <span id="ddr4-badge" class="text-xs px-2.5 py-0.5 rounded-full font-medium">--</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-4">
+        <div class="mt-3 flex flex-wrap items-baseline gap-5">
           <div>
             <div class="text-xs text-slate-400">現貨均價 (USD)</div>
             <div id="ddr4-spot" class="text-2xl font-bold text-white">--</div>
           </div>
           <div>
-            <div class="text-xs text-slate-400">合約價 (USD)</div>
-            <div id="ddr4-contract" class="text-xl font-semibold text-slate-300">--</div>
+            <div class="text-xs text-slate-400">eTT 均價</div>
+            <div id="ddr4-ett" class="text-lg font-semibold text-amber-200/80">--</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">合約價</div>
+            <div id="ddr4-contract" class="text-lg font-semibold text-slate-300">--</div>
           </div>
           <div class="ml-auto text-right">
             <div class="text-xs text-slate-400">現貨 vs 合約</div>
@@ -86,29 +94,52 @@
       renderChart('all');
     }
 
+    function fmt(val) {
+      return val == null ? '--' : `$${Number(val).toFixed(3)}`;
+    }
+
     function updateKPIs(latest) {
-      document.getElementById('last-updated').textContent = `最後更新日期：${latest.date}（單位：美元 / 顆）`;
+      document.getElementById('last-updated').textContent =
+        `最後更新日期：${latest.date}（來源：DRAMeXchange Session Average，單位：美元 / 顆）`;
 
-      const fillCard = (prefix, spot, contract) => {
-        const spreadPct = ((spot - contract) / contract) * 100;
-        const isDeadCross = spot < contract;
-
-        document.getElementById(`${prefix}-spot`).textContent = `$${spot.toFixed(3)}`;
-        document.getElementById(`${prefix}-contract`).textContent = `$${contract.toFixed(3)}`;
+      const fillCard = (prefix, spot, ett, contract) => {
+        document.getElementById(`${prefix}-spot`).textContent = fmt(spot);
+        document.getElementById(`${prefix}-ett`).textContent = fmt(ett);
+        document.getElementById(`${prefix}-contract`).textContent =
+          contract == null ? '待填入' : fmt(contract);
 
         const spreadEl = document.getElementById(`${prefix}-spread`);
-        spreadEl.textContent = `${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(2)}%`;
-        spreadEl.className = `text-lg font-bold ${isDeadCross ? 'text-rose-400' : 'text-emerald-400'}`;
-
         const badgeEl = document.getElementById(`${prefix}-badge`);
-        badgeEl.textContent = isDeadCross ? '現貨低於合約（弱勢）' : '現貨高於合約（溢價）';
-        badgeEl.className = `text-xs px-2.5 py-0.5 rounded-full font-medium ${
-          isDeadCross ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
-        }`;
+
+        if (spot == null || contract == null) {
+          spreadEl.textContent = '--';
+          spreadEl.className = 'text-lg font-bold text-slate-400';
+          badgeEl.textContent = '合約價待填入';
+          badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-slate-700/60 text-slate-300';
+          return;
+        }
+
+        const spreadPct = ((spot - contract) / contract) * 100;
+        if (Math.abs(spreadPct) < 0.005) {
+          spreadEl.textContent = '0.00%';
+          spreadEl.className = 'text-lg font-bold text-slate-300';
+          badgeEl.textContent = '現貨與合約持平';
+          badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-slate-600/40 text-slate-200';
+        } else if (spreadPct < 0) {
+          spreadEl.textContent = `${spreadPct.toFixed(2)}%`;
+          spreadEl.className = 'text-lg font-bold text-rose-400';
+          badgeEl.textContent = '現貨低於合約（弱勢）';
+          badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-rose-500/20 text-rose-300';
+        } else {
+          spreadEl.textContent = `+${spreadPct.toFixed(2)}%`;
+          spreadEl.className = 'text-lg font-bold text-emerald-400';
+          badgeEl.textContent = '現貨高於合約（溢價）';
+          badgeEl.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-300';
+        }
       };
 
-      fillCard('ddr5', latest.ddr5_spot, latest.ddr5_contract);
-      fillCard('ddr4', latest.ddr4_spot, latest.ddr4_contract);
+      fillCard('ddr5', latest.ddr5_spot, latest.ddr5_ett, latest.ddr5_contract);
+      fillCard('ddr4', latest.ddr4_spot, latest.ddr4_ett, latest.ddr4_contract);
     }
 
     function renderChart(mode) {
@@ -117,11 +148,13 @@
 
       const labels = rawData.map(d => d.date);
       const datasets = [];
+      const hasDdr5Contract = rawData.some(d => d.ddr5_contract != null);
+      const hasDdr4Contract = rawData.some(d => d.ddr4_contract != null);
 
       if (mode === 'all' || mode === 'ddr5') {
         datasets.push(
           {
-            label: 'DDR5 現貨價',
+            label: 'DDR5 16Gb 現貨價',
             data: rawData.map(d => d.ddr5_spot),
             borderColor: '#22d3ee',
             backgroundColor: '#22d3ee',
@@ -129,21 +162,33 @@
             tension: 0.25
           },
           {
+            label: 'DDR5 16Gb eTT',
+            data: rawData.map(d => d.ddr5_ett),
+            borderColor: '#67e8f9',
+            borderDash: [2, 3],
+            borderWidth: 1.8,
+            pointRadius: 2,
+            tension: 0.25
+          }
+        );
+        if (hasDdr5Contract) {
+          datasets.push({
             label: 'DDR5 合約價',
             data: rawData.map(d => d.ddr5_contract),
             borderColor: '#0284c7',
             borderDash: [6, 4],
             borderWidth: 2,
             pointRadius: 2,
+            spanGaps: true,
             tension: 0.1
-          }
-        );
+          });
+        }
       }
 
       if (mode === 'all' || mode === 'ddr4') {
         datasets.push(
           {
-            label: 'DDR4 現貨價',
+            label: 'DDR4 16Gb 現貨價',
             data: rawData.map(d => d.ddr4_spot),
             borderColor: '#fbbf24',
             backgroundColor: '#fbbf24',
@@ -151,15 +196,27 @@
             tension: 0.25
           },
           {
+            label: 'DDR4 16Gb eTT',
+            data: rawData.map(d => d.ddr4_ett),
+            borderColor: '#fde68a',
+            borderDash: [2, 3],
+            borderWidth: 1.8,
+            pointRadius: 2,
+            tension: 0.25
+          }
+        );
+        if (hasDdr4Contract) {
+          datasets.push({
             label: 'DDR4 合約價',
             data: rawData.map(d => d.ddr4_contract),
             borderColor: '#d97706',
             borderDash: [6, 4],
             borderWidth: 2,
             pointRadius: 2,
+            spanGaps: true,
             tension: 0.1
-          }
-        );
+          });
+        }
       }
 
       chartInstance = new Chart(ctx, {
@@ -178,7 +235,8 @@
               borderColor: '#334155',
               borderWidth: 1,
               callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: $${Number(ctx.raw).toFixed(3)}`
+                label: (ctx) =>
+                  `${ctx.dataset.label}: ${ctx.raw == null ? '待填入' : '$' + Number(ctx.raw).toFixed(3)}`
               }
             }
           },
