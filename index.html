@@ -15,10 +15,13 @@
         <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">DRAM 現貨 vs. 合約價追蹤</h1>
         <p id="last-updated" class="text-sm text-slate-400 mt-1">資料載入中...</p>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button onclick="setFilter('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">全部顯示</button>
         <button onclick="setFilter('ddr5')" id="btn-ddr5" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">只看 DDR5</button>
         <button onclick="setFilter('ddr4')" id="btn-ddr4" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">只看 DDR4</button>
+        <span class="hidden sm:inline-block h-5 w-px bg-slate-700 mx-1"></span>
+        <button onclick="setScale('logarithmic')" id="scale-logarithmic" class="scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 text-white">對數刻度</button>
+        <button onclick="setScale('linear')" id="scale-linear" class="scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">線性刻度</button>
       </div>
     </div>
 
@@ -77,6 +80,9 @@
 
     <!-- Chart -->
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 md:p-6">
+      <div class="text-xs text-slate-400 mb-3">
+        提示：點擊圖例可開關個別曲線（eTT 預設隱藏以免拉開 Y 軸；2024～2026 價差跨度大，建議先用對數刻度檢視）
+      </div>
       <div class="relative h-[380px] md:h-[440px]">
         <canvas id="priceChart"></canvas>
       </div>
@@ -86,12 +92,23 @@
   <script>
     let rawData = [];
     let chartInstance = null;
+    let currentFilter = 'all';
+    let currentScale = 'logarithmic';
 
     async function loadData() {
-      const res = await fetch(`./prices.json?t=${Date.now()}`);
-      rawData = await res.json();
-      updateKPIs(rawData[rawData.length - 1]);
-      renderChart('all');
+      try {
+        const res = await fetch(`./prices.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        rawData = await res.json();
+        if (!rawData.length) {
+          document.getElementById('last-updated').textContent = '目前沒有資料';
+          return;
+        }
+        updateKPIs(rawData[rawData.length - 1]);
+        renderChart();
+      } catch (err) {
+        document.getElementById('last-updated').textContent = `資料載入失敗：${err.message}`;
+      }
     }
 
     function fmt(val) {
@@ -100,7 +117,7 @@
 
     function updateKPIs(latest) {
       document.getElementById('last-updated').textContent =
-        `最後更新日期：${latest.date}（來源：DRAMeXchange Session Average，單位：美元 / 顆）`;
+        `最後更新日期：${latest.date}（來源：DRAMeXchange / TrendForce，單位：美元 / 顆）`;
 
       const fillCard = (prefix, spot, ett, contract) => {
         document.getElementById(`${prefix}-spot`).textContent = fmt(spot);
@@ -142,7 +159,7 @@
       fillCard('ddr4', latest.ddr4_spot, latest.ddr4_ett, latest.ddr4_contract);
     }
 
-    function renderChart(mode) {
+    function renderChart() {
       const ctx = document.getElementById('priceChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
 
@@ -151,7 +168,7 @@
       const hasDdr5Contract = rawData.some(d => d.ddr5_contract != null);
       const hasDdr4Contract = rawData.some(d => d.ddr4_contract != null);
 
-      if (mode === 'all' || mode === 'ddr5') {
+      if (currentFilter === 'all' || currentFilter === 'ddr5') {
         datasets.push(
           {
             label: 'DDR5 16Gb 現貨價',
@@ -159,6 +176,9 @@
             borderColor: '#22d3ee',
             backgroundColor: '#22d3ee',
             borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            spanGaps: true,
             tension: 0.25
           },
           {
@@ -167,7 +187,10 @@
             borderColor: '#67e8f9',
             borderDash: [2, 3],
             borderWidth: 1.8,
-            pointRadius: 2,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            spanGaps: true,
+            hidden: true,
             tension: 0.25
           }
         );
@@ -179,13 +202,14 @@
             borderDash: [6, 4],
             borderWidth: 2,
             pointRadius: 2,
+            pointHoverRadius: 4,
             spanGaps: true,
-            tension: 0.1
+            stepped: true
           });
         }
       }
 
-      if (mode === 'all' || mode === 'ddr4') {
+      if (currentFilter === 'all' || currentFilter === 'ddr4') {
         datasets.push(
           {
             label: 'DDR4 16Gb 現貨價',
@@ -193,6 +217,9 @@
             borderColor: '#fbbf24',
             backgroundColor: '#fbbf24',
             borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            spanGaps: true,
             tension: 0.25
           },
           {
@@ -201,7 +228,10 @@
             borderColor: '#fde68a',
             borderDash: [2, 3],
             borderWidth: 1.8,
-            pointRadius: 2,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            spanGaps: true,
+            hidden: true,
             tension: 0.25
           }
         );
@@ -213,11 +243,14 @@
             borderDash: [6, 4],
             borderWidth: 2,
             pointRadius: 2,
+            pointHoverRadius: 4,
             spanGaps: true,
-            tension: 0.1
+            stepped: true
           });
         }
       }
+
+      const logKeepTicks = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50, 60, 80, 100, 150, 200];
 
       chartInstance = new Chart(ctx, {
         type: 'line',
@@ -235,15 +268,36 @@
               borderColor: '#334155',
               borderWidth: 1,
               callbacks: {
-                label: (ctx) =>
-                  `${ctx.dataset.label}: ${ctx.raw == null ? '待填入' : '$' + Number(ctx.raw).toFixed(3)}`
+                label: (ctx) => {
+                  const fallback = ctx.dataset.label.includes('合約') ? '待填入' : '無資料';
+                  return `${ctx.dataset.label}: ${ctx.raw == null ? fallback : '$' + Number(ctx.raw).toFixed(3)}`;
+                }
               }
             }
           },
           scales: {
-            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            x: {
+              ticks: {
+                color: '#94a3b8',
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 14
+              },
+              grid: { color: '#1e293b' }
+            },
             y: {
-              ticks: { color: '#94a3b8', callback: v => `$${v.toFixed(2)}` },
+              type: currentScale,
+              ticks: {
+                color: '#94a3b8',
+                callback: (v) => {
+                  const num = Number(v);
+                  if (currentScale === 'logarithmic') {
+                    const rounded = Number(num.toFixed(4));
+                    return logKeepTicks.includes(rounded) ? `$${rounded}` : null;
+                  }
+                  return `$${num.toFixed(2)}`;
+                }
+              },
               grid: { color: '#1e293b' }
             }
           }
@@ -252,11 +306,21 @@
     }
 
     function setFilter(mode) {
+      currentFilter = mode;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
       });
       document.getElementById(`btn-${mode}`).className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white';
-      renderChart(mode);
+      renderChart();
+    }
+
+    function setScale(scale) {
+      currentScale = scale;
+      document.querySelectorAll('.scale-btn').forEach(btn => {
+        btn.className = 'scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+      });
+      document.getElementById(`scale-${scale}`).className = 'scale-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 text-white';
+      renderChart();
     }
 
     loadData();
