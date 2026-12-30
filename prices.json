@@ -1,74 +1,326 @@
 [
   {
+    "date": "2024-03-15",
+    "ddr5_spot": 4.703,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.564,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-04-24",
+    "ddr5_spot": 4.85,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.53,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-05-15",
+    "ddr5_spot": null,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.585,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-06-21",
+    "ddr5_spot": 4.85,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.363,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-07-23",
+    "ddr5_spot": null,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.483,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-08-21",
+    "ddr5_spot": 5.14,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.412,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-10-28",
+    "ddr5_spot": 4.78,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.227,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-11-28",
+    "ddr5_spot": 4.769,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.189,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2024-12-09",
+    "ddr5_spot": 4.75,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.189,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-01-08",
+    "ddr5_spot": 4.679,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.188,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-02-10",
+    "ddr5_spot": null,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.061,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-03-26",
+    "ddr5_spot": 5.213,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.103,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-04-16",
+    "ddr5_spot": null,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.311,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-05-07",
+    "ddr5_spot": null,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 3.89,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-06-02",
+    "ddr5_spot": null,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 5.198,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-07-18",
+    "ddr5_spot": 6.109,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 8.625,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-08-26",
+    "ddr5_spot": 6.033,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 9.129,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-09-26",
+    "ddr5_spot": 7.411,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 12.164,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-10-13",
+    "ddr5_spot": 8.577,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 15.218,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-11-04",
+    "ddr5_spot": 15.875,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 26.8,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-11-19",
+    "ddr5_spot": 24.833,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 35.25,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2025-12-26",
+    "ddr5_spot": 27.5,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 60.692,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2026-01-23",
+    "ddr5_spot": 36.667,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 78.636,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2026-02-10",
+    "ddr5_spot": 37.833,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 76.73,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2026-03-10",
+    "ddr5_spot": 39.683,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 77.227,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2026-05-08",
+    "ddr5_spot": 39.0,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 58.568,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2026-06-12",
+    "ddr5_spot": 44.667,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 66.25,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2026-06-29",
+    "ddr5_spot": 46.733,
+    "ddr5_ett": null,
+    "ddr5_contract": null,
+    "ddr4_spot": 72.317,
+    "ddr4_ett": null,
+    "ddr4_contract": null
+  },
+  {
+    "date": "2026-08-27",
+    "ddr5_spot": 54.0,
+    "ddr5_ett": 23.8,
+    "ddr5_contract": null,
+    "ddr4_spot": 91.049,
+    "ddr4_ett": 11.425,
+    "ddr4_contract": null
+  },
+  {
     "date": "2026-09-30",
-    "ddr5_spot": 55.0,
-    "ddr5_ett": null,
-    "ddr5_contract": 48.0,
-    "ddr4_spot": 76.0,
-    "ddr4_ett": null,
-    "ddr4_contract": 52.0
-  },
-  {
-    "date": "2026-10-15",
-    "ddr5_spot": 59.8,
-    "ddr5_ett": null,
-    "ddr5_contract": 49.5,
+    "ddr5_spot": 57.833,
+    "ddr5_ett": 25.9,
+    "ddr5_contract": null,
     "ddr4_spot": 83.66,
-    "ddr4_ett": null,
-    "ddr4_contract": 52.0
+    "ddr4_ett": 13.875,
+    "ddr4_contract": null
   },
   {
-    "date": "2026-10-31",
-    "ddr5_spot": 61.5,
+    "date": "2026-10-07",
+    "ddr5_spot": 58.4,
     "ddr5_ett": null,
-    "ddr5_contract": 49.5,
-    "ddr4_spot": 82.8,
+    "ddr5_contract": null,
+    "ddr4_spot": null,
     "ddr4_ett": null,
-    "ddr4_contract": 54.0
+    "ddr4_contract": null
   },
   {
-    "date": "2026-11-15",
-    "ddr5_spot": 60.2,
-    "ddr5_ett": null,
-    "ddr5_contract": 51.0,
-    "ddr4_spot": 79.0,
-    "ddr4_ett": null,
-    "ddr4_contract": 54.0
+    "date": "2026-11-20",
+    "ddr5_spot": 60.667,
+    "ddr5_ett": 30.92,
+    "ddr5_contract": null,
+    "ddr4_spot": 78.75,
+    "ddr4_ett": 12.675,
+    "ddr4_contract": null
   },
   {
-    "date": "2026-12-15",
-    "ddr5_spot": 53.2,
-    "ddr5_ett": null,
-    "ddr5_contract": 51.0,
-    "ddr4_spot": 69.5,
-    "ddr4_ett": null,
-    "ddr4_contract": 54.0
+    "date": "2026-12-09",
+    "ddr5_spot": 56.5,
+    "ddr5_ett": 30.85,
+    "ddr5_contract": null,
+    "ddr4_spot": 73.0,
+    "ddr4_ett": 11.525,
+    "ddr4_contract": null
   },
   {
     "date": "2026-12-23",
-    "ddr5_spot": 50.17,
+    "ddr5_spot": 50.167,
     "ddr5_ett": null,
-    "ddr5_contract": 51.0,
-    "ddr4_spot": 66.0,
+    "ddr5_contract": null,
+    "ddr4_spot": null,
     "ddr4_ett": null,
-    "ddr4_contract": 54.0
+    "ddr4_contract": null
   },
   {
     "date": "2026-12-28",
-    "ddr5_spot": 49.2,
+    "ddr5_spot": 49.167,
     "ddr5_ett": null,
-    "ddr5_contract": 51.0,
-    "ddr4_spot": 64.5,
-    "ddr4_ett": null,
-    "ddr4_contract": 54.0
+    "ddr5_contract": null,
+    "ddr4_spot": 64.875,
+    "ddr4_ett": 10.1,
+    "ddr4_contract": null
   },
   {
     "date": "2026-12-30",
     "ddr5_spot": 48.398,
     "ddr5_ett": 29.6,
-    "ddr5_contract": 51.0,
+    "ddr5_contract": null,
     "ddr4_spot": 61.75,
     "ddr4_ett": 9.925,
-    "ddr4_contract": 54.0
+    "ddr4_contract": null
   }
 ]
