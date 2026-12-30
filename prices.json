@@ -1,37 +1,11 @@
 [
   {
-    "date": "2026-10-15",
-    "ddr5_spot": 5.15,
-    "ddr5_contract": 4.65,
-    "ddr4_spot": 3.85,
-    "ddr4_contract": 3.4
-  },
-  {
-    "date": "2026-11-15",
-    "ddr5_spot": 4.88,
-    "ddr5_contract": 4.65,
-    "ddr4_spot": 3.6,
-    "ddr4_contract": 3.35
-  },
-  {
-    "date": "2026-12-15",
-    "ddr5_spot": 4.62,
-    "ddr5_contract": 4.55,
-    "ddr4_spot": 3.42,
-    "ddr4_contract": 3.3
-  },
-  {
-    "date": "2026-12-23",
-    "ddr5_spot": 4.48,
-    "ddr5_contract": 4.55,
-    "ddr4_spot": 3.32,
-    "ddr4_contract": 3.3
-  },
-  {
     "date": "2026-12-30",
-    "ddr5_spot": 8.4,
-    "ddr5_contract": 4.55,
-    "ddr4_spot": 35.0,
-    "ddr4_contract": 3.3
+    "ddr5_spot": 48.398,
+    "ddr5_ett": 29.6,
+    "ddr5_contract": null,
+    "ddr4_spot": 61.75,
+    "ddr4_ett": 9.925,
+    "ddr4_contract": null
   }
 ]
