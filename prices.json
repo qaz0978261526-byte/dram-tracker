@@ -1,11 +1,74 @@
 [
   {
+    "date": "2026-09-30",
+    "ddr5_spot": 55.0,
+    "ddr5_ett": null,
+    "ddr5_contract": 48.0,
+    "ddr4_spot": 76.0,
+    "ddr4_ett": null,
+    "ddr4_contract": 52.0
+  },
+  {
+    "date": "2026-10-15",
+    "ddr5_spot": 59.8,
+    "ddr5_ett": null,
+    "ddr5_contract": 49.5,
+    "ddr4_spot": 83.66,
+    "ddr4_ett": null,
+    "ddr4_contract": 52.0
+  },
+  {
+    "date": "2026-10-31",
+    "ddr5_spot": 61.5,
+    "ddr5_ett": null,
+    "ddr5_contract": 49.5,
+    "ddr4_spot": 82.8,
+    "ddr4_ett": null,
+    "ddr4_contract": 54.0
+  },
+  {
+    "date": "2026-11-15",
+    "ddr5_spot": 60.2,
+    "ddr5_ett": null,
+    "ddr5_contract": 51.0,
+    "ddr4_spot": 79.0,
+    "ddr4_ett": null,
+    "ddr4_contract": 54.0
+  },
+  {
+    "date": "2026-12-15",
+    "ddr5_spot": 53.2,
+    "ddr5_ett": null,
+    "ddr5_contract": 51.0,
+    "ddr4_spot": 69.5,
+    "ddr4_ett": null,
+    "ddr4_contract": 54.0
+  },
+  {
+    "date": "2026-12-23",
+    "ddr5_spot": 50.17,
+    "ddr5_ett": null,
+    "ddr5_contract": 51.0,
+    "ddr4_spot": 66.0,
+    "ddr4_ett": null,
+    "ddr4_contract": 54.0
+  },
+  {
+    "date": "2026-12-28",
+    "ddr5_spot": 49.2,
+    "ddr5_ett": null,
+    "ddr5_contract": 51.0,
+    "ddr4_spot": 64.5,
+    "ddr4_ett": null,
+    "ddr4_contract": 54.0
+  },
+  {
     "date": "2026-12-30",
     "ddr5_spot": 48.398,
     "ddr5_ett": 29.6,
-    "ddr5_contract": null,
+    "ddr5_contract": 51.0,
     "ddr4_spot": 61.75,
     "ddr4_ett": 9.925,
-    "ddr4_contract": null
+    "ddr4_contract": 54.0
   }
 ]
