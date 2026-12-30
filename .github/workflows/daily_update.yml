@@ -3,13 +3,25 @@ name: Daily DRAM Price Update
 on:
   schedule:
     - cron: '0 12 * * 1-5' # 週一至週五 台灣時間 20:00
-  workflow_dispatch:       # 允許手動觸發
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'prices.json'
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   update-prices:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -35,5 +47,37 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add prices.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update DRAM prices $(date +'%Y-%m-%d')"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update DRAM prices $(date +'%Y-%m-%d')"
+            git push
+          fi
+
+  deploy:
+    needs: update-prices
+    if: always() && (needs.update-prices.result == 'success' || needs.update-prices.result == 'skipped')
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp index.html prices.json _site/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
