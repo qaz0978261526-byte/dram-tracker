@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRAM 報價追蹤儀表板 | DDR5 & DDR4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8 font-sans">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">DRAM 現貨 vs. 合約價追蹤</h1>
+        <p id="last-updated" class="text-sm text-slate-400 mt-1">資料載入中...</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="setFilter('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">全部顯示</button>
+        <button onclick="setFilter('ddr5')" id="btn-ddr5" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">只看 DDR5</button>
+        <button onclick="setFilter('ddr4')" id="btn-ddr4" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">只看 DDR4</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-cyan-400">DDR5 16Gb (2Gx8)</span>
+          <span id="ddr5-badge" class="text-xs px-2.5 py-0.5 rounded-full font-medium">--</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-4">
+          <div>
+            <div class="text-xs text-slate-400">現貨均價 (USD)</div>
+            <div id="ddr5-spot" class="text-2xl font-bold text-white">--</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">合約價 (USD)</div>
+            <div id="ddr5-contract" class="text-xl font-semibold text-slate-300">--</div>
+          </div>
+          <div class="ml-auto text-right">
+            <div class="text-xs text-slate-400">現貨 vs 合約</div>
+            <div id="ddr5-spread" class="text-lg font-bold">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-amber-400">DDR4 16Gb (2Gx8)</span>
+          <span id="ddr4-badge" class="text-xs px-2.5 py-0.5 rounded-full font-medium">--</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-4">
+          <div>
+            <div class="text-xs text-slate-400">現貨均價 (USD)</div>
+            <div id="ddr4-spot" class="text-2xl font-bold text-white">--</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">合約價 (USD)</div>
+            <div id="ddr4-contract" class="text-xl font-semibold text-slate-300">--</div>
+          </div>
+          <div class="ml-auto text-right">
+            <div class="text-xs text-slate-400">現貨 vs 合約</div>
+            <div id="ddr4-spread" class="text-lg font-bold">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 md:p-6">
+      <div class="relative h-[380px] md:h-[440px]">
+        <canvas id="priceChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rawData = [];
+    let chartInstance = null;
+
+    async function loadData() {
+      const res = await fetch(`./prices.json?t=${Date.now()}`);
+      rawData = await res.json();
+      updateKPIs(rawData[rawData.length - 1]);
+      renderChart('all');
+    }
+
+    function updateKPIs(latest) {
+      document.getElementById('last-updated').textContent = `最後更新日期：${latest.date}（單位：美元 / 顆）`;
+
+      const fillCard = (prefix, spot, contract) => {
+        const spreadPct = ((spot - contract) / contract) * 100;
+        const isDeadCross = spot < contract;
+
+        document.getElementById(`${prefix}-spot`).textContent = `$${spot.toFixed(3)}`;
+        document.getElementById(`${prefix}-contract`).textContent = `$${contract.toFixed(3)}`;
+
+        const spreadEl = document.getElementById(`${prefix}-spread`);
+        spreadEl.textContent = `${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(2)}%`;
+        spreadEl.className = `text-lg font-bold ${isDeadCross ? 'text-rose-400' : 'text-emerald-400'}`;
+
+        const badgeEl = document.getElementById(`${prefix}-badge`);
+        badgeEl.textContent = isDeadCross ? '現貨低於合約（弱勢）' : '現貨高於合約（溢價）';
+        badgeEl.className = `text-xs px-2.5 py-0.5 rounded-full font-medium ${
+          isDeadCross ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
+        }`;
+      };
+
+      fillCard('ddr5', latest.ddr5_spot, latest.ddr5_contract);
+      fillCard('ddr4', latest.ddr4_spot, latest.ddr4_contract);
+    }
+
+    function renderChart(mode) {
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = rawData.map(d => d.date);
+      const datasets = [];
+
+      if (mode === 'all' || mode === 'ddr5') {
+        datasets.push(
+          {
+            label: 'DDR5 現貨價',
+            data: rawData.map(d => d.ddr5_spot),
+            borderColor: '#22d3ee',
+            backgroundColor: '#22d3ee',
+            borderWidth: 2.5,
+            tension: 0.25
+          },
+          {
+            label: 'DDR5 合約價',
+            data: rawData.map(d => d.ddr5_contract),
+            borderColor: '#0284c7',
+            borderDash: [6, 4],
+            borderWidth: 2,
+            pointRadius: 2,
+            tension: 0.1
+          }
+        );
+      }
+
+      if (mode === 'all' || mode === 'ddr4') {
+        datasets.push(
+          {
+            label: 'DDR4 現貨價',
+            data: rawData.map(d => d.ddr4_spot),
+            borderColor: '#fbbf24',
+            backgroundColor: '#fbbf24',
+            borderWidth: 2.5,
+            tension: 0.25
+          },
+          {
+            label: 'DDR4 合約價',
+            data: rawData.map(d => d.ddr4_contract),
+            borderColor: '#d97706',
+            borderDash: [6, 4],
+            borderWidth: 2,
+            pointRadius: 2,
+            tension: 0.1
+          }
+        );
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              titleColor: '#f8fafc',
+              bodyColor: '#e2e8f0',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: $${Number(ctx.raw).toFixed(3)}`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y: {
+              ticks: { color: '#94a3b8', callback: v => `$${v.toFixed(2)}` },
+              grid: { color: '#1e293b' }
+            }
+          }
+        }
+      });
+    }
+
+    function setFilter(mode) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+      });
+      document.getElementById(`btn-${mode}`).className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white';
+      renderChart(mode);
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
