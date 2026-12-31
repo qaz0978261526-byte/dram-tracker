@@ -349,5 +349,14 @@
     "ddr4_spot": 61.75,
     "ddr4_ett": 9.925,
     "ddr4_contract": 54.0
+  },
+  {
+    "date": "2026-12-31",
+    "ddr5_spot": 47.729,
+    "ddr5_ett": 29.6,
+    "ddr5_contract": 51.0,
+    "ddr4_spot": 60.625,
+    "ddr4_ett": 9.838,
+    "ddr4_contract": 54.0
   }
 ]
